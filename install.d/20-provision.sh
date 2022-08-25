@@ -1,0 +1,1 @@
+in-target /bin/bash -c -- 'curl -s https://git.gatewayks.net/andrew/local-provision/raw/branch/master/init.sh | bash'

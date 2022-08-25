@@ -1,0 +1,1 @@
+in-target apt install -y puppet git wget curl

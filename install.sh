@@ -2,9 +2,9 @@
 
 set +x
 
-echo 'Running finall installer scripts'
+echo 'Running final installer scripts'
 
-for f in /cdrom/sthse/install.d/*.sh; do
+for f in /cdrom/preseed/install.d/*.sh; do
     echo "Running $f ..."
 
     /bin/sh "$f" -H
