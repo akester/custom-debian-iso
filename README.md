@@ -1,7 +1,6 @@
 # Custom Debian Image
 
-This is an example of a custom, fully-automated Debian installation ISO.  More
-details are on my [blog post](https://aikester.com/2021/custom-debian-iso/).
+This is an example of a custom, fully-automated Debian installation ISO.
 
 ## Building This ISO
 
@@ -31,8 +30,7 @@ in the Debian wiki:
 This image is built with a couple of assumptions:
 
 1) The default user password will be changed immediately.  It's setup to be
-   static, which is obviously very bad for any sort of production usage.  The
-   Storehouse installer will take care of changing this.
+   static, which is obviously very bad for any sort of production usage.
 2) The installation is completely automated, and will overwrite the first hard
    drive the system sees (`/dev/sda`).
 3) The image is not designed to be written to actual media like a CD or USB
