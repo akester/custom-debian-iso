@@ -1,0 +1,32 @@
+stages:
+  - build
+  - copy
+
+build:
+  stage: build
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/debian:stable-slim
+  script:
+    - set -x
+    - apt update
+    - apt install -y make wget fakeroot libarchive-tools genisoimage
+    - make
+  artifacts:
+    paths:
+      - build/preseed.iso
+    expire_in: 1 week
+
+# copy:
+#   stage: copy
+#   image:
+#     name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/akester/rsync
+#   needs:
+#     - job: build
+#       artifacts: true
+#   before_script:
+#     - eval $(ssh-agent -s)
+#     - /usr/bin/setup.sh
+#   script:
+#     - rsync -e 'ssh -p 2222' -rvh --delete public/ "$DEPLOY_USER@$DEPLOY_SERVER:$DEPLOY_PATH/"
+  
+#   only:
+#     - master
