@@ -8,11 +8,15 @@ This ISO file is pulled directly from the debian release mirror, and will pull
 the latest `netinst` image.  This file is about 300MB, and will be downloaded
 each build if it doesn't exist.
 
-To build, run `ant` as root:
+Required tools: `make`, `wget`, `bsdtar` (libarchive-tools) and `genisoimage`.
+
+To build, run `make` as root:
 
 ```bash
-sudo ant
+sudo make
 ```
+
+The downloaded image is cached in `build/`; run `make clean` to start fresh.
 
 Root permissions are needed as many of the files that are extracted from the ISO
 have root ownership.  Otherwise, the cleanup commands would not work.
