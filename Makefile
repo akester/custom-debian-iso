@@ -1,20 +1,24 @@
 BUILD   := build
+# Downloaded base image, kept across `make clean` so repeated test builds don't refetch it
+CACHE   := cache
 BASEURL := https://cdimage.debian.org/debian-cd/current/amd64/iso-cd
 PATTERN := debian-13.*-netinst.iso
 
 SOURCES := add-preseed.sh preseed.cfg isolinux.cfg install.sh $(wildcard install.d/*)
 
-.PHONY: all clean
+.PHONY: all clean distclean
 .DELETE_ON_ERROR:
 
 all: $(BUILD)/preseed.iso
 
-$(BUILD)/sums:
-	mkdir -p $(BUILD)
+$(CACHE)/sums:
+	mkdir -p $(CACHE)
+	chmod a+rx $(CACHE)
 	wget -q -O $@ $(BASEURL)/SHA256SUMS
 
-$(BUILD)/debian.iso: $(BUILD)/sums
-	line="$$(grep -e '$(PATTERN)' $< | head -n1)"; \
+# sums is order-only: a refreshed sums file must not force a redownload of the image
+$(CACHE)/debian.iso: | $(CACHE)/sums
+	line="$$(grep -e '$(PATTERN)' $(CACHE)/sums | head -n1)"; \
 	test -n "$$line" || { echo "No image matching $(PATTERN) found" >&2; exit 1; }; \
 	sum="$${line%% *}"; name="$${line##* }"; \
 	echo "Found image $$name ($$sum)"; \
@@ -22,11 +26,11 @@ $(BUILD)/debian.iso: $(BUILD)/sums
 	echo "Checking SHA256 sum..."; \
 	echo "$$sum  $@.tmp" | sha256sum -c - && mv $@.tmp $@
 
-$(BUILD)/preseed.iso: $(BUILD)/debian.iso $(SOURCES)
+$(BUILD)/preseed.iso: $(CACHE)/debian.iso $(SOURCES)
 	chmod -R u+w $(BUILD)/extract 2>/dev/null || true
 	rm -rf $(BUILD)/extract
 	mkdir -p $(BUILD)/extract
-	bsdtar -C $(BUILD)/extract -xf $(BUILD)/debian.iso
+	bsdtar -C $(BUILD)/extract -xf $(CACHE)/debian.iso
 	@echo "Adding preseed configuration..."
 	bash add-preseed.sh preseed.cfg $(BUILD)/extract
 	@echo "Packaging new ISO"
@@ -39,3 +43,7 @@ $(BUILD)/preseed.iso: $(BUILD)/debian.iso $(SOURCES)
 clean:
 	chmod -R u+w $(BUILD) 2>/dev/null || true
 	rm -rf $(BUILD)
+
+# Also drop the cached base image and checksums, forcing a fresh download
+distclean: clean
+	rm -rf $(CACHE)

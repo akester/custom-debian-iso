@@ -16,7 +16,8 @@ To build, run `make` as root:
 sudo make
 ```
 
-The downloaded image is cached in `build/`; run `make clean` to start fresh.
+The downloaded base image is cached in `cache/` and survives `make clean`; run
+`make distclean` to fetch a fresh one.
 
 Root permissions are needed as many of the files that are extracted from the ISO
 have root ownership.  Otherwise, the cleanup commands would not work.
